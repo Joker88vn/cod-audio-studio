@@ -50,8 +50,26 @@ ipcMain.handle('suno', async () => { const w = await getSunoWindow(); w.show(); 
 ipcMain.handle('external', () => shell.openExternal(CREATE_URL));
 ipcMain.handle('copy', (_e, p) => { if (typeof p === 'string' && path.dirname(p) === out()) clipboard.writeText(p); });
 
-// Xử lý x2 / +12 bằng FFmpeg (giữ nguyên như v1.0)
-ipcMain.handle('run', async (e, files) => {
+// Bộ lọc FFmpeg: đổi cao độ bằng resample (asetrate), rồi bù tốc độ bằng atempo.
+// 2× / +12 = resample thuần (giống v1.0, không qua atempo).
+function buildFilter(speed, pitch) {
+  const r = Math.pow(2, pitch / 12);
+  const parts = ['aresample=44100'];
+  if (pitch !== 0) parts.push(`asetrate=${Math.round(44100 * r)}`, 'aresample=44100');
+  let t = speed / r;
+  if (Math.abs(t - 1) > 1e-6) {
+    while (t > 2) { parts.push('atempo=2'); t /= 2; }
+    while (t < 0.5) { parts.push('atempo=0.5'); t /= 0.5; }
+    parts.push(`atempo=${t.toFixed(6)}`);
+  }
+  return parts.join(',');
+}
+
+ipcMain.handle('run', async (e, files, fx) => {
+  const speed = fx && [1, 2, 4].includes(fx.speed) ? fx.speed : 2;
+  const pitch = fx && Number.isInteger(fx.pitch) && Math.abs(fx.pitch) <= 12 ? fx.pitch : 12;
+  const filter = buildFilter(speed, pitch);
+  const tag = `_x${speed}_${pitch > 0 ? '+' : ''}${pitch}st`;
   if (busy) throw Error('Đang xử lý');
   if (!Array.isArray(files) || files.length > 10) throw Error('Tối đa 10 bài');
   busy = true;
@@ -62,14 +80,14 @@ ipcMain.handle('run', async (e, files) => {
       let dst;
       try {
         if (typeof src !== 'string' || !fs.statSync(src).isFile()) throw Error('File không hợp lệ');
-        const base = path.parse(src).name + '_x2_+12st';
+        const base = path.parse(src).name + tag;
         dst = path.join(out(), base + '.wav');
         let n = 1;
         while (fs.existsSync(dst)) dst = path.join(out(), base + '_' + n++ + '.wav');
         e.sender.send('status', { src, state: 'Đang xử lý' });
         await new Promise((resolve, reject) => {
           let err = '';
-          const p = spawn(ff, ['-nostdin', '-n', '-i', src, '-vn', '-af', 'aresample=44100,asetrate=88200,aresample=44100', '-ac', '2', '-c:a', 'pcm_s16le', dst], { windowsHide: true });
+          const p = spawn(ff, ['-nostdin', '-n', '-i', src, '-vn', '-af', filter, '-ac', '2', '-c:a', 'pcm_s16le', dst], { windowsHide: true });
           p.stderr.on('data', d => { err = (err + d).slice(-2000); });
           p.on('error', reject);
           p.on('close', c => c === 0 ? resolve() : reject(Error(err)));
@@ -110,3 +128,5 @@ ipcMain.handle('chrome-login', async () => {
   auto.resume('continue');
   return n;
 });
+
+module.exports = { buildFilter };

@@ -1,5 +1,19 @@
 const $ = s => document.getElementById(s);
 let items = [], running = false, uploading = false;
+let fx = { speed: 2, pitch: 12 };
+try { const v = JSON.parse(localStorage.getItem('cod-fx') || 'null'); if (v && [1, 2, 4].includes(v.speed) && Number.isInteger(v.pitch) && Math.abs(v.pitch) <= 12) fx = v; } catch {}
+const sign = n => (n > 0 ? '+' : '') + n;
+function renderFx() {
+  for (const b of document.querySelectorAll('#speed button')) b.classList.toggle('on', Number(b.dataset.v) === fx.speed);
+  $('pitch').value = fx.pitch;
+  $('pitchVal').textContent = sign(fx.pitch);
+  $('fxNote').textContent = fx.speed === 1 && fx.pitch === 0 ? 'Giữ nguyên tốc độ và cao độ — chỉ chuyển sang WAV.'
+    : `Tốc độ ${fx.speed}× · cao độ ${sign(fx.pitch)} nửa cung (chỉnh độc lập)`;
+  try { localStorage.setItem('cod-fx', JSON.stringify(fx)); } catch {}
+  const lock = running || uploading;
+  for (const b of document.querySelectorAll('#speed button, #reset')) b.disabled = lock;
+  $('pitch').disabled = lock;
+}
 
 function render() {
   $('list').replaceChildren();
@@ -22,6 +36,7 @@ function render() {
   $('retry').disabled = running || uploading || !ok || !items.some(i => i.dst && i.upOk !== true);
   $('stop').disabled = !uploading;
   $('clear').disabled = running || uploading;
+  renderFx();
 }
 
 function add(files) {
@@ -66,6 +81,9 @@ $('pContinue').onclick = () => cod.resume('continue');
 $('pSkip').onclick = () => cod.resume('skip');
 $('retry').onclick = () => upload(items.filter(i => i.dst && i.upOk !== true));
 cod.pause(showPause);
+for (const b of document.querySelectorAll('#speed button')) b.onclick = () => { fx.speed = Number(b.dataset.v); renderFx(); };
+$('pitch').oninput = () => { fx.pitch = Number($('pitch').value); renderFx(); };
+$('reset').onclick = () => { fx = { speed: 2, pitch: 12 }; renderFx(); };
 async function chromeLogin() {
   $('loginMsg').textContent = 'Đang mở Chrome…';
   try { const n = await cod.chromeLogin(); $('loginMsg').textContent = `✔ Đã đăng nhập Suno vào app (${n} cookie). Bấm "Mở Suno trong ứng dụng" để kiểm tra.`; }
@@ -81,7 +99,7 @@ $('run').onclick = async () => {
   for (const i of items) { delete i.dst; i.up = ''; i.upOk = undefined; i.state = 'Chờ xử lý'; }
   render();
   try {
-    const folder = await cod.run(items.map(i => i.src));
+    const folder = await cod.run(items.map(i => i.src), fx);
     $('msg').textContent = 'Đã xử lý xong, WAV lưu ở: ' + folder;
   } catch (e) { $('msg').textContent = e.message; running = false; render(); return; }
   running = false; render();

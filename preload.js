@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('cod', {
   pick: () => ipcRenderer.invoke('pick'),
   filePath: f => webUtils.getPathForFile(f),
-  run: f => ipcRenderer.invoke('run', f),
+  run: (f, fx) => ipcRenderer.invoke('run', f, fx),
   upload: (items, opts) => ipcRenderer.invoke('upload', items, opts),
   resume: a => ipcRenderer.invoke('resume', a),
   stop: () => ipcRenderer.invoke('stop'),

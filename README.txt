@@ -1,4 +1,6 @@
-COD Audio Studio v1.1.1 — Windows 10/11
+COD Audio Studio v1.2 — Windows 10/11
+
+MỚI Ở v1.2: chọn tốc độ 1× / 2× / 4× và kéo pitch từ -12 đến +12 nửa cung (chỉnh độc lập). Mặc định 2× / +12 như cũ.
 
 ĐĂNG NHẬP SUNO: bấm "Đăng nhập bằng Chrome" → đăng nhập Google/Suno trong Chrome vừa mở → app tự chép đăng nhập và đóng Chrome.
 (Google chặn đăng nhập trực tiếp trong cửa sổ của app.)
@@ -24,4 +26,4 @@ LẦN ĐẦU DÙNG
 
 LƯU Ý
 - Suno đổi giao diện thì app có thể không tìm thấy nút: gửi file .png + .json trong _suno_logs để sửa.
-- Preset x2/+12 là resampling (hai thay đổi khớp nhau). File gốc không bị ghi đè.
+- 2× / +12 là resampling thuần như bản cũ; các mức khác đổi cao độ bằng resample rồi bù tốc độ bằng atempo.

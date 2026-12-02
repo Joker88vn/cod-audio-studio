@@ -14,10 +14,12 @@ button:disabled{opacity:.4;cursor:default}
 #list>div{padding:10px 0;border-bottom:1px solid #303b4c;overflow-wrap:anywhere}
 .muted{color:#a9b5c9;font-size:13px;margin:3px 0}.ok{color:#7ee2a8}.bad{color:#ff9a8a}
 strong{color:#bcb4ff}label{display:block;margin:10px 0}
+.fx{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}.seg{display:flex;margin-top:8px}.seg button{margin:0;border-radius:0;min-width:58px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:#7264df}
+.pitchbox{flex:1;min-width:260px}#pitch{width:100%;margin-top:10px;accent-color:#7264df}.ticks{display:flex;justify-content:space-between;color:#a9b5c9;font-size:12px}
 #pause{display:none;background:#3b2f14;border-color:#a8822c}#pause p{color:#ffe3a3;font-size:16px;white-space:pre-line}
 </style>
 <h1>COD AUDIO STUDIO</h1>
-<p>Batch processor + Suno auto upload / Windows / v1.1.1</p>
+<p>Batch processor + Suno auto upload / Windows / v1.2</p>
 
 <section id="pause">
   <p id="pauseMsg"></p>
@@ -29,7 +31,17 @@ strong{color:#bcb4ff}label{display:block;margin:10px 0}
 </section>
 
 <section>
-  <strong>SPEED 2.00× &nbsp; | &nbsp; PITCH +12 ST</strong>
+  <div class="fx">
+    <div><strong>SPEED</strong>
+      <div class="seg" id="speed"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+    </div>
+    <div class="pitchbox"><strong>PITCH <span id="pitchVal">+12</span> ST</strong>
+      <input type="range" id="pitch" min="-12" max="12" step="1" value="12">
+      <div class="ticks"><span>-12</span><span>0</span><span>+12</span></div>
+    </div>
+    <button id="reset" title="Về 2× / +12">Mặc định</button>
+  </div>
+  <p id="fxNote" class="muted"></p>
   <p>WAV · 44.1 kHz · Stereo · 16 bit · Tự lưu</p>
   <div id="drop">Kéo thả tối đa 10 bài nhạc hoặc bấm để chọn file</div>
   <div id="list"></div>
