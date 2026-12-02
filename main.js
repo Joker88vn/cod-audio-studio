@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { SunoAuto, CREATE_URL } = require('./suno-auto');
+const { loginWithChrome } = require('./chrome-login');
 
 let win, suno, busy = false, uploading = false;
 const out = () => path.join(app.getPath('music'), 'COD Audio Studio', 'Output');
@@ -96,3 +97,16 @@ ipcMain.handle('upload', async (_e, items, opts) => {
 ipcMain.handle('resume', (_e, action) => auto.resume(['continue', 'skip', 'stop'].includes(action) ? action : 'continue'));
 ipcMain.handle('stop', () => auto.stop());
 ipcMain.handle('logs', async () => { fs.mkdirSync(logDir(), { recursive: true }); return shell.openPath(logDir()); });
+
+// Đăng nhập bằng Chrome thật rồi chép phiên đăng nhập vào app (Google chặn đăng nhập trong cửa sổ app)
+ipcMain.handle('chrome-login', async () => {
+  const n = await loginWithChrome({
+    profileDir: path.join(app.getPath('userData'), 'chrome-login-profile'),
+    targetSession: session.fromPartition('persist:cod-suno'),
+    onMsg: m => send('loginmsg', m)
+  });
+  if (suno && !suno.isDestroyed()) await suno.loadURL(CREATE_URL).catch(() => {});
+  else { const w = await getSunoWindow(); w.show(); }
+  auto.resume('continue');
+  return n;
+});

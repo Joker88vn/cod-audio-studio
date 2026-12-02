@@ -66,6 +66,14 @@ $('pContinue').onclick = () => cod.resume('continue');
 $('pSkip').onclick = () => cod.resume('skip');
 $('retry').onclick = () => upload(items.filter(i => i.dst && i.upOk !== true));
 cod.pause(showPause);
+async function chromeLogin() {
+  $('loginMsg').textContent = 'Đang mở Chrome…';
+  try { const n = await cod.chromeLogin(); $('loginMsg').textContent = `✔ Đã đăng nhập Suno vào app (${n} cookie). Bấm "Mở Suno trong ứng dụng" để kiểm tra.`; }
+  catch (e) { $('loginMsg').textContent = '✖ ' + e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); }
+}
+$('clogin').onclick = chromeLogin;
+$('pLogin').onclick = chromeLogin;
+cod.loginMsg(m => { $('loginMsg').textContent = m; });
 cod.status(v => { const i = items.find(x => x.src === v.src); if (i) Object.assign(i, v); render(); });
 
 $('run').onclick = async () => {

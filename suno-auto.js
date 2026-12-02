@@ -178,7 +178,7 @@ class SunoAuto {
       const out = await this.js('window.__cod.loggedOut()').catch(() => false);
       if (!out) return true;
       win.show(); win.focus();
-      const a = await this.waitUser({ kind: 'login', message: 'Anh đăng nhập Suno trong cửa sổ Suno, xong bấm "Tiếp tục".' });
+      const a = await this.waitUser({ kind: 'login', message: 'Chưa đăng nhập Suno. Anh bấm "Đăng nhập bằng Chrome", đăng nhập xong app sẽ tự chạy tiếp.' });
       if (a === 'stop') return false;
       await this.openCreatePage(win);
     }

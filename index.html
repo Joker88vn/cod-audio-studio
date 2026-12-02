@@ -17,7 +17,7 @@ strong{color:#bcb4ff}label{display:block;margin:10px 0}
 #pause{display:none;background:#3b2f14;border-color:#a8822c}#pause p{color:#ffe3a3;font-size:16px;white-space:pre-line}
 </style>
 <h1>COD AUDIO STUDIO</h1>
-<p>Batch processor + Suno auto upload / Windows / v1.1</p>
+<p>Batch processor + Suno auto upload / Windows / v1.1.1</p>
 
 <section id="pause">
   <p id="pauseMsg"></p>
@@ -25,6 +25,7 @@ strong{color:#bcb4ff}label{display:block;margin:10px 0}
   <button id="pSkip">Bỏ qua bài này</button>
   <button class="warn" id="pStop">Dừng upload</button>
   <button id="pSuno">Mở cửa sổ Suno</button>
+  <button id="pLogin">Đăng nhập bằng Chrome</button>
 </section>
 
 <section>
@@ -45,7 +46,9 @@ strong{color:#bcb4ff}label{display:block;margin:10px 0}
 
 <section>
   <h2>Suno</h2>
-  <p>Lần đầu: bấm "Mở Suno trong ứng dụng" và đăng nhập (nếu Google chặn, đăng nhập bằng Discord / Microsoft / số điện thoại hoặc email). App nhớ đăng nhập cho lần sau. Khi upload, app tự mở Suno, bấm Upload Audio, nạp file, tick xác nhận và bấm Upload. Gặp captcha hoặc chỗ không nhận ra, app sẽ dừng và báo anh.</p>
+  <p id="loginMsg" class="ok"></p>
+  <p><b>Đăng nhập lần đầu:</b> bấm "Đăng nhập bằng Chrome" → Chrome mở ra → đăng nhập Suno bằng Google như bình thường → app tự chép đăng nhập vào và đóng Chrome. App nhớ đăng nhập cho lần sau. (Không đăng nhập Google trực tiếp trong cửa sổ Suno của app được vì Google chặn.) Khi upload, app tự mở Suno, bấm Upload Audio, nạp file, tick xác nhận và bấm Upload. Gặp captcha hoặc chỗ không nhận ra, app sẽ dừng và báo anh.</p>
+  <button class="primary" id="clogin">Đăng nhập bằng Chrome</button>
   <button id="suno">Mở Suno trong ứng dụng</button>
   <button id="browser">Mở bằng trình duyệt ngoài</button>
   <button id="logs">Mở thư mục log lỗi</button>

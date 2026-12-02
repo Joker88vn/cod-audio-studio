@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('cod', {
   resume: a => ipcRenderer.invoke('resume', a),
   stop: () => ipcRenderer.invoke('stop'),
   logs: () => ipcRenderer.invoke('logs'),
+  chromeLogin: () => ipcRenderer.invoke('chrome-login'),
+  loginMsg: cb => ipcRenderer.on('loginmsg', (_, v) => cb(v)),
   folder: () => ipcRenderer.invoke('folder'),
   suno: () => ipcRenderer.invoke('suno'),
   external: () => ipcRenderer.invoke('external'),

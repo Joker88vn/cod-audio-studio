@@ -1,4 +1,7 @@
-COD Audio Studio v1.1 — Windows 10/11
+COD Audio Studio v1.1.1 — Windows 10/11
+
+ĐĂNG NHẬP SUNO: bấm "Đăng nhập bằng Chrome" → đăng nhập Google/Suno trong Chrome vừa mở → app tự chép đăng nhập và đóng Chrome.
+(Google chặn đăng nhập trực tiếp trong cửa sổ của app.)
 
 MỚI Ở v1.1: TỰ ĐỘNG UPLOAD LÊN SUNO (không cần API)
 - App tự mở suno.com/create trong cửa sổ Suno của app, bấm Upload Audio, nạp file WAV,
