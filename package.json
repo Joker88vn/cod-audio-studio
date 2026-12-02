@@ -1,0 +1,21 @@
+{
+  "name": "cod-audio-studio",
+  "version": "1.1.0",
+  "description": "COD Audio Studio - batch audio processor + Suno auto upload",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis portable --publish never"
+  },
+  "dependencies": { "ffmpeg-static": "5.2.0" },
+  "devDependencies": { "electron": "^39.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "vn.cod.audiostudio",
+    "productName": "COD Audio Studio",
+    "files": ["main.js", "preload.js", "suno-auto.js", "ui.js", "index.html", "package.json"],
+    "asarUnpack": ["node_modules/ffmpeg-static/**"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "portable": { "artifactName": "COD_Audio_Studio_${version}_portable.exe" }
+  }
+}
