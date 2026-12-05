@@ -1,12 +1,12 @@
-name: Build Windows
+name: Build & Release
 on:
   push:
-    tags: ['v*']
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,8 +14,37 @@ jobs:
         with: { node-version: 22 }
       - run: npm install
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: 'dist/*.exe' }
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: gradle :app:assembleRelease --stacktrace
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/release/app-release.apk COD_Audio_Studio_Android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: '*.apk' }
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: |
+          cd out
+          for f in *.exe; do mv "$f" "$(echo "$f" | tr ' ' '_')"; done
+          ls -la
       - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: |
-            dist/*.exe
+          tag_name: v${{ steps.v.outputs.version }}
+          name: COD Audio Studio v${{ steps.v.outputs.version }}
+          body: "Windows (cài đặt + portable) và Android (APK). Tốc độ 1×/2×/4×, pitch −12…+12, tự động upload lên Suno."
+          files: out/*
