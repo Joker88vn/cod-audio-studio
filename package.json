@@ -1,6 +1,6 @@
 {
   "name": "cod-audio-studio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "COD Audio Studio - batch audio processor + Suno auto upload",
   "main": "main.js",
   "scripts": {

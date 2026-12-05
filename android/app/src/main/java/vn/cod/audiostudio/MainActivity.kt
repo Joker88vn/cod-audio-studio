@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
     private var rights by mutableStateOf(false)
     private var autoUpload by mutableStateOf(true)
     private var confirmFirst by mutableStateOf(true)
+    private var webViewNote by mutableStateOf<String?>(null)
+    private var webViewOld = false
     private var manualCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,6 +80,11 @@ class MainActivity : ComponentActivity() {
         suno = SunoAutomator(this, webView)
         suno.onPause = { pause = it }
         suno.loadSuno()
+        val wv = androidx.webkit.WebViewCompat.getCurrentWebViewPackage(this)
+        val major = wv?.versionName?.substringBefore('.')?.toIntOrNull() ?: 0
+        webViewOld = major in 1..119
+        webViewNote = "WebView ${wv?.versionName ?: "?"}"
+        if (webViewOld) webViewNote = "WebView của máy đã cũ (bản ${wv?.versionName}) nên Suno chạy chậm. Cập nhật \"Android System WebView\" hoặc chọn Chrome trong Tuỳ chọn nhà phát triển → Triển khai WebView."
 
         setContent {
             val manualPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -95,14 +102,18 @@ class MainActivity : ComponentActivity() {
                 Column(Modifier.fillMaxSize().background(Bg).systemBarsPadding()) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                         Text("COD AUDIO STUDIO", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text("Batch processor + Suno auto upload / Android / v1.2", color = Muted, fontSize = 13.sp)
+                        Text("Batch processor + Suno auto upload / Android / v1.2.1", color = Muted, fontSize = 13.sp)
                     }
                     TabRow(selectedTabIndex = tab, containerColor = Bg, contentColor = Color.White) {
                         Tab(tab == 0, { if (!uploading) tab = 0 }, text = { Text("Xử lý") })
                         Tab(tab == 1, { tab = 1 }, text = { Text("Suno") })
                     }
                     pause?.let { PauseCard(it) }
-                    if (tab == 0) ProcessTab { picker.launch(arrayOf("audio/*")) } else SunoTab()
+                    // WebView luôn gắn trong giao diện (không tháo ra khi đổi tab) để Suno không phải vẽ/tải lại
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        SunoTab()
+                        if (tab == 0) Box(Modifier.fillMaxSize().background(Bg)) { ProcessTab { picker.launch(arrayOf("audio/*")) } }
+                    }
                 }
             }
         }
@@ -191,7 +202,12 @@ class MainActivity : ComponentActivity() {
                 TextButton({ webView.reload() }) { Text("Tải lại") }
                 if (!uploading) TextButton({ tab = 0 }) { Text("← Danh sách") }
             }
-            AndroidView(factory = { (webView.parent as? ViewGroup)?.removeView(webView); webView }, modifier = Modifier.fillMaxSize())
+            webViewNote?.let { Text(it, color = if (webViewOld) Bad else Muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
+            AndroidView(
+                factory = { (webView.parent as? ViewGroup)?.removeView(webView); webView },
+                update = { it.visibility = if (tab == 1) android.view.View.VISIBLE else android.view.View.INVISIBLE },
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 

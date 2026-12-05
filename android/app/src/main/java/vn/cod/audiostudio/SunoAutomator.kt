@@ -51,6 +51,11 @@ class SunoAutomator(private val ctx: Context, val webView: WebView) {
         s.domStorageEnabled = true
         s.mediaPlaybackRequiresUserGesture = false
         s.setSupportMultipleWindows(false)
+        // vẽ trang mượt hơn: raster sẵn vùng ngoài màn hình, ưu tiên tiến trình render
+        s.offscreenPreRaster = true
+        s.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+        webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+        webView.overScrollMode = android.view.View.OVER_SCROLL_NEVER
         // UA giống Chrome thường (bỏ "; wv") để Google/Suno cho đăng nhập
         s.userAgentString = s.userAgentString.replace("; wv", "").replace(Regex("Version/\\d+(\\.\\d+)* "), "")
         if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
