@@ -40,7 +40,7 @@ jobs:
         with: { path: out, merge-multiple: true }
       - run: |
           cd out
-          for f in *.exe; do mv "$f" "$(echo "$f" | tr ' ' '_')"; done
+          for f in *.exe; do n="$(echo "$f" | tr ' ' '_')"; [ "$f" = "$n" ] || mv "$f" "$n"; done
           ls -la
       - uses: softprops/action-gh-release@v2
         with:
